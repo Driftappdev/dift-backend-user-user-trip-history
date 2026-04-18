@@ -1,0 +1,67 @@
+package adapter
+
+import (
+	"context"
+	"log"
+
+	"dift_userinfo_go/user-trip-history/internal/dto"
+	port "dift_userinfo_go/user-trip-history/internal/interface/kafka"
+	"dift_userinfo_go/user-trip-history/internal/model"
+)
+
+// TripHistoryProducer เป็น Kafka outbound adapter
+// ทำหน้าที่:
+// - แปลง domain → event payload
+// - ส่งไป Kafka ผ่าน low-level producer port
+type TripHistoryProducer struct {
+	producer port.TripHistoryProducerPort
+	topic    string
+}
+
+func NewTripHistoryProducer(
+	producer port.TripHistoryProducerPort,
+	topic string,
+) *TripHistoryProducer {
+	return &TripHistoryProducer{
+		producer: producer,
+		topic:    topic,
+	}
+}
+
+// PublishTripEvent implements TripHistoryProducerPort
+func (p *TripHistoryProducer) PublishTripEvent(
+	ctx context.Context,
+	trip model.TripHistory,
+) error {
+	payload, err := dto.TripToRewardEvent(dto.TripHistoryDTO{
+		TripID:    trip.TripID,
+		UserID:    trip.UserID,
+		DriverID:  trip.DriverID,
+		Fare:      trip.Fare,
+		Status:    trip.Status,
+		StartTime: trip.StartTime,
+		EndTime:   trip.EndTime,
+	})
+	if err != nil {
+		return err
+	}
+
+	if err := p.producer.PublishTripEvent(
+		p.topic,
+		trip.TripID,
+		payload,
+	); err != nil {
+		log.Printf(
+			"[TripHistoryProducer] failed to send trip=%s: %v",
+			trip.TripID,
+			err,
+		)
+		return err
+	}
+
+	return nil
+}
+
+func (p *TripHistoryProducer) Close() error {
+	return p.producer.Close()
+}
