@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package trip_history;
+option go_package = "dift_userinfo_go/user-trip-history/proto/pb/trip_history;trip_history";
+// -----------------------------
+// Event types จาก service อื่น
+// -----------------------------
+enum TripEventType {
+  CREATED = 0;
+  UPDATED = 1;
+  CANCELLED = 2;
+}
+
+// Event payload สำหรับ Kafka / Redpanda
+message TripEvent {
+  TripEventType type = 1;
+
+  string trip_id = 2;
+  string user_id = 3;
+  string driver_id = 4;
+  double origin_lat = 5;
+  double origin_lng = 6;
+  double destination_lat = 7;
+  double destination_lng = 8;
+  double fare = 9;
+  string status = 10;
+  int64 start_time = 11;
+  int64 end_time = 12;
+}
+
+// -----------------------------
+// Request/Response สำหรับ API
+// -----------------------------
+message GetUserTripsRequest {
+  string user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message Trip {
+  string trip_id = 1;
+  string user_id = 2;
+  string driver_id = 3;
+  double origin_lat = 4;
+  double origin_lng = 5;
+  double destination_lat = 6;
+  double destination_lng = 7;
+  double fare = 8;
+  string status = 9;
+  int64 start_time = 10;
+  int64 end_time = 11;
+}
+
+message GetUserTripsResponse {
+  repeated Trip trips = 1;
+}
+
+// -----------------------------
+// gRPC Service
+// -----------------------------
+service TripHistoryService {
+  rpc GetUserTrips(GetUserTripsRequest) returns (GetUserTripsResponse);
+}

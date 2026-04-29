@@ -1,0 +1,22 @@
+postgres:
+  dsn: postgres://postgres:postgres@localhost:5432/dift?sslmode=disable
+
+kafka:
+  brokers:
+    - localhost:9092
+  group_id: user-trip-history-group
+  trip_history_topic: trip-history-events
+
+redpanda:
+  brokers:
+    - localhost:9092
+  reward_topic: trip-reward-events
+
+nats:
+  url: "nats://localhost:4222"
+  queue_group: "user-trip-history-group"
+  trip_subject: "event.user.trip.history"
+  reward_subject: "event.reward.trip.completed"
+
+http:
+  port: "8082"

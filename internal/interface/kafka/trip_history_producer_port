@@ -1,0 +1,17 @@
+package port
+
+import (
+	"context"
+	"dift_userinfo_go/user-trip-history/internal/model"
+)
+
+// TripHistoryProducerPort
+// ใช้สำหรับส่ง event จาก TripHistory → ภายนอก (Reward / Analytics ฯลฯ)
+type TripHistoryProducerPort interface {
+	PublishTripEvent(
+		ctx context.Context,
+		trip model.TripHistory,
+	) error
+
+	Close() error
+}

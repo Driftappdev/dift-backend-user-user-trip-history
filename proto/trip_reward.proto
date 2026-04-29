@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package reward;
+
+option go_package = "dift_userinfo_go/user-trip-history/proto/pb/reward;reward";
+
+message TripCompletedEvent {
+  string trip_id = 1;
+  string user_id = 2;
+  string driver_id = 3;
+  double fare = 4;
+  string status = 5;
+  int64 start_time = 6;
+  int64 end_time = 7;
+}
